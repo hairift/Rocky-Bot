@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="id">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Rocky • Demo lokal</title>
+  <link rel="icon" href="/ikon.png" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #152438;
+      background: #16283c;
+      font:
+        16px/1.5 "Segoe UI",
+        sans-serif;
+    }
+    main {
+      max-width: 670px;
+      margin: auto;
+      background: #f7f6f1;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+    }
+    header,
+    form,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 24px;
+      background: white;
+    }
+    header {
+      border-bottom: 1px solid #dce1e2;
+    }
+    img {
+      width: 56px;
+      border-radius: 18px;
+    }
+    strong {
+      font-size: 22px;
+      display: block;
+      line-height: 1.2;
+    }
+    small {
+      color: #47647b;
+    }
+    header span {
+      margin-left: auto;
+      font-size: 13px;
+      font-weight: bold;
+      color: #176349;
+    }
+    section {
+      overflow: auto;
+      flex: 1;
+      padding: 18px 24px;
+      background: radial-gradient(#e5e5dc 1px, transparent 1px) 0 0/16px 16px;
+      scrollbar-width: thin;
+    }
+    article {
+      border-radius: 4px 18px 18px;
+      padding: 14px 18px;
+      background: white;
+      max-width: 94%;
+      width: fit-content;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 3px #142a3812;
+    }
+    article b {
+      color: #25664d;
+    }
+    .saya {
+      background: #ffca59;
+      margin-left: auto;
+      border-radius: 18px 4px 18px 18px;
+      font-weight: 600;
+    }
+    form {
+      padding-top: 0;
+    }
+    button,
+    input {
+      font: inherit;
+      border: 0;
+      border-radius: 24px;
+      padding: 10px 16px;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      background: #f2f4f6;
+    }
+    button {
+      background: #163048;
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    nav {
+      overflow: auto;
+      gap: 8px;
+      padding-block: 12px;
+    }
+    nav button {
+      background: #ecf3f0;
+      color: #1b5945;
+      white-space: nowrap;
+      font-size: 14px;
+      padding: 7px 13px;
+    }
+    button:hover {
+      background: #ffca59;
+      color: #16283c;
+    }
+  </style>
+  <main>
+    <header>
+      <img src="/ikon.png" alt="Rocky" />
+      <div><strong>Rocky</strong><small>Asisten percakapan</small></div>
+      <span>● Demo lokal</span>
+    </header>
+    <section aria-live="polite"></section>
+    <nav></nav>
+    <form>
+      <input
+        aria-label="Pesan"
+        placeholder="Ketik perintah…"
+        maxlength="500"
+        required
+      /><button>Kirim</button>
+    </form>
+  </main>
+  <script>
+    const pilih = (nama) => document.querySelector(nama);
+    const ruang = pilih("section");
+    function tampil(teks, saya) {
+      const pesan = document.createElement("article");
+      if (saya) pesan.className = "saya";
+      for (const baris of teks.split("\n")) {
+        const bagian = document.createElement(
+          / · |^🪨/.test(baris) ? "b" : "span",
+        );
+        bagian.textContent = baris + "\n";
+        pesan.append(bagian);
+      }
+      ruang.append(pesan);
+      pesan.scrollIntoView({ block: "start" });
+    }
+    async function kirim(isi) {
+      tampil(isi, true);
+      const hasil = await fetch("/pesan?isi=" + encodeURIComponent(isi));
+      tampil(await hasil.text(), false);
+    }
+    pilih("form").onsubmit = (aksi) => {
+      aksi.preventDefault();
+      kirim(pilih("input").value);
+      pilih("input").value = "";
+    };
+    for (const isi of [
+      ".menu",
+      ".menu media",
+      ".help ai",
+      ".info",
+      ".calc 25*4",
+    ]) {
+      const tombol = document.createElement("button");
+      tombol.textContent = isi;
+      tombol.onclick = () => kirim(isi);
+      pilih("nav").append(tombol);
+    }
+    kirim(".menu");
+  </script>
+</html>

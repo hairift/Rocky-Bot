@@ -1,0 +1,6 @@
+.env*
+!.env.contoh
+data/
+node_modules/
+*.log
+*.sqlite*

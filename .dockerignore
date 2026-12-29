@@ -1,0 +1,9 @@
+*
+!package.json
+!package-lock.json
+!sumber
+!sumber/**
+!alat
+!alat/**
+!dok
+!dok/ikon.png

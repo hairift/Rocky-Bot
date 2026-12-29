@@ -1,0 +1,15 @@
+services:
+  rocky:
+    build: .
+    init: true
+    env_file: .env
+    restart: unless-stopped
+    volumes:
+      - penyimpanan:/aplikasi/data
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+        max-file: "2"
+volumes:
+  penyimpanan:
