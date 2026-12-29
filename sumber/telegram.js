@@ -1,3 +1,4 @@
+import { untukTelegram } from "./tampilan.js";
 import { Bot, InputFile as Lampiran } from "grammy";
 import { jawab, tampung, sapaan } from "./kanal.js";
 import { batas } from "./media.js";
@@ -38,8 +39,7 @@ export function pasangTelegram(bot, rocky, data, token) {
         return;
       isi = isi.replace("@" + sebutan[1], "");
     }
-    const kirim = (teks) =>
-      konteks.reply(teks, { link_preview_options: { is_disabled: true } });
+    const kirim = (teks) => konteks.reply(teks, untukTelegram(teks, isi));
     if (grup && rocky.boleh(ruang, ruang)) {
       const nama =
         pesan.new_chat_members

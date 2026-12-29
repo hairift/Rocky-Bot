@@ -60,7 +60,7 @@ function cetak(teks) {
     pdf.font("Helvetica").fontSize(12).text(teks, { lineGap: 5 }).end();
   });
 }
-export function pasangMedia(tambah) {
+export function pasangMedia(tambah, eksekusiUnduhan = jalankan) {
   const pasang = tambah("Media");
   pasang(
     "qr",
@@ -281,7 +281,7 @@ export function pasangMedia(tambah) {
         )
           return "Gunakan tautan HTTPS yang sesuai.";
         return sementara(async (folder) => {
-          await jalankan(
+          await eksekusiUnduhan(
             "yt-dlp",
             [
               "--ignore-config",

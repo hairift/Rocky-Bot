@@ -1,4 +1,4 @@
-import { pasangAI, model } from "./ai.js";
+import { pasangAI, aktif as modelAktif, namaModel } from "./ai.js";
 import { pasangAgenda, tanggal } from "./data.js";
 import { pasangAlat } from "./alat.js";
 import { pasangMedia } from "./media.js";
@@ -35,7 +35,7 @@ const alias = new Map(
 );
 const baris = (daftar) => daftar.join("\n") || "Belum ada data.";
 const mib = (nilai) => Math.round(nilai / 1048576) + " MiB";
-export function buatRocky(data, aturan = process.env) {
+export function buatRocky(data, aturan = process.env, eksekusiUnduhan) {
   const pemilik = (aturan.PEMILIK || "")
     .split(",")
     .map((item) => item.trim())
@@ -63,30 +63,35 @@ export function buatRocky(data, aturan = process.env) {
     );
     if (!bagian.length) return "Pilih kategori • " + kategori().join(", ");
     return [
-      "🪨 Rocky  /  v" + versi,
-      "Halo, " + nama + "!  •  " + daftar.size + " perintah terdaftar",
+      "🪨 Rocky  ·  v" + versi,
+      "Halo, " + nama.replace(/[\r\n*_~`]/g, "").slice(0, 32) + "! 👋",
+      teks
+        ? "Panduan kategori"
+        : daftar.size + " perintah  •  " + kategori().length + " kategori",
       "",
-      ...bagian.map((judul) => {
+      ...bagian.flatMap((judul, indeks) => {
         const isi = [...daftar.values()].filter(
           (item) => item.kategori === judul,
         );
-        return (
+        return [
+          ...(indeks ? [""] : []),
           judul +
-          "  ·  " +
-          isi.length +
-          "\n" +
-          isi
-            .map((item) => "." + item.nama + (teks ? " — " + item.arti : ""))
-            .join(teks ? "\n" : "  ")
-        );
+            "  ·  " +
+            isi.length +
+            "\n" +
+            isi
+              .map((item) => "." + item.nama + (teks ? " — " + item.arti : ""))
+              .join(teks ? "\n" : "  "),
+        ];
       }),
       "",
-      "⌕ .menu media   •   .help s",
-      "Awalan  .  !  /    •    © Muhammad Arif Triyana",
+      "Coba .menu media   •   .help s",
+      "Awalan • .  !  /",
+      "© Muhammad Arif Triyana",
     ].join("\n");
   }
   const umum = tambah("Umum");
-  umum("menu", "Semua perintah atau satu kategori", menu);
+  umum("menu", "Semua perintah atau satu kategori, misalnya .menu media", menu);
   umum(
     "bantuan",
     "Panduan satu perintah",
@@ -104,9 +109,12 @@ export function buatRocky(data, aturan = process.env) {
       return [
         item.kategori + "  /  ." + item.nama,
         item.arti,
-        syarat[item.kategori] || "",
+        ...(syarat[item.kategori] ? [syarat[item.kategori]] : []),
+        "",
         lampiran
-          ? "Kirim media dengan keterangan ini atau balas medianya."
+          ? item.nama === "mergepdf"
+            ? "Balas PDF pertama dengan PDF kedua dan keterangan berikut."
+            : "Kirim media dengan keterangan ini atau balas medianya."
           : "Contoh pemakaian",
         ("." + item.nama + " " + item.contoh).trim(),
         ...[...alias]
@@ -141,19 +149,21 @@ export function buatRocky(data, aturan = process.env) {
     "Lihat ID akun dan ruang",
     ({ orang, ruang }) => "Akun • " + orang + "\nRuang • " + ruang,
   );
-  umum("info", "Versi, akses dan performa", ({ kanal, tuan, grup }) =>
+  umum("info", "Versi, akses dan performa", ({ kanal, tuan, grup, kunci }) =>
     [
-      "🪨 Rocky  /  v" + versi,
+      "🪨 Rocky  ·  v" + versi,
       kanal +
         " • " +
         (grup ? "Grup" : "Pribadi") +
         " • " +
         (tuan ? "Pemilik" : "Pengguna"),
+      "",
       "Akses • " + (aturan.AKSES === "terbuka" ? "terbuka" : "terbatas"),
       "Perintah • " + daftar.size,
       "Aktif • " + Math.floor(process.uptime()) + " detik",
       "Memori • " + mib(process.memoryUsage().rss),
-      "AI • " + model,
+      "AI • " + namaModel(modelAktif(data, kunci)),
+      "",
       "© Muhammad Arif Triyana",
     ].join("\n"),
   );
@@ -173,10 +183,10 @@ export function buatRocky(data, aturan = process.env) {
     () => "Sedang diproses • " + Math.max(0, aktif.size - 1),
   );
   umum("batal", "Batalkan proses milikmu di sini", () => "Tidak ada proses.");
-  pasangAI(tambah);
+  pasangAI(tambah, data);
   pasangAgenda(tambah, data);
   pasangAlat(tambah);
-  pasangMedia(tambah);
+  pasangMedia(tambah, eksekusiUnduhan);
   const grup = tambah("Grup");
   for (const [nama, arti] of Object.entries({
     sambut: "Sapa anggota baru",
@@ -240,7 +250,8 @@ export function buatRocky(data, aturan = process.env) {
       "tg:123456",
     );
   khusus("cadangan", "Simpan salinan SQLite di server", async () => {
-    const lokasi = "data/salinan-" + Date.now() + ".sqlite";
+    const lokasi =
+      (aturan.FOLDER_CADANGAN || "data") + "/salinan-" + Date.now() + ".sqlite";
     await cadangkan(data.basis, lokasi);
     return "Tersimpan di " + lokasi;
   });

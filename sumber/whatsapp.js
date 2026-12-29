@@ -7,6 +7,7 @@ import {
   getContentType as tipe,
   isJidGroup as cekGrup,
 } from "baileys";
+import { untukWhatsApp } from "./tampilan.js";
 import pino from "pino";
 import qr from "qrcode";
 import { jawab, sapaan, tampung } from "./kanal.js";
@@ -57,6 +58,9 @@ export async function whatsapp(rocky, data, koneksi, usaha = 0) {
       }
     },
   );
+  pasangWhatsApp(wa, rocky, data, kirim);
+}
+export function pasangWhatsApp(wa, rocky, data, kirim, unduhMedia = unduh) {
   wa.ev.on(
     "group-participants.update",
     ({ id, action: aksi, participants: anggota }) => {
@@ -76,6 +80,7 @@ export async function whatsapp(rocky, data, koneksi, usaha = 0) {
     if (jenis === "notify")
       for (const item of pesan) tangani(item).catch(lapor);
   });
+  return tangani;
   async function tangani({ key: kunci, message: pesan, pushName: nama }) {
     const id = kunci.remoteJid;
     if (!pesan || !id || !/@(lid|s\.whatsapp\.net|g\.us)$/.test(id)) return;
@@ -114,7 +119,7 @@ export async function whatsapp(rocky, data, koneksi, usaha = 0) {
         media = sumber[jenis];
       if (media.viewOnce || Number(media.fileLength) > batas) throw Error();
       return tampung(
-        await unduh(media, jenis.replace("Message", ""), {
+        await unduhMedia(media, jenis.replace("Message", ""), {
           options: { timeout: 20000 },
         }),
       );
@@ -185,7 +190,7 @@ export async function whatsapp(rocky, data, koneksi, usaha = 0) {
     });
     await jawab(
       hasil,
-      (teks) => kirim(id, teks),
+      (teks) => kirim(id, untukWhatsApp(teks, isi)),
       ({ isi, nama, jenis }) => {
         const jenisBerkas = {
           mp3: "audio/mpeg",

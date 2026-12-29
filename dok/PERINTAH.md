@@ -1,4 +1,4 @@
-# Katalog Rocky v1.0.0
+# Katalog Rocky v1.1.0
 
 128 perintah utama. Alias tidak dihitung. Awali dengan titik, tanda seru atau garis miring. Untuk melihat panduan, ketik `.help nama`.
 
@@ -8,7 +8,7 @@ Perintah Grup memerlukan admin. Promosi dan penurunan admin hanya untuk pembuat 
 
 Perintah | Fungsi | Contoh | Alias
 ---|---|---|---
-`.menu` | Semua perintah atau satu kategori | `.menu` | .start
+`.menu` | Semua perintah atau satu kategori, misalnya .menu media | `.menu` | .start
 `.bantuan` | Panduan satu perintah | `.bantuan qr` | .help
 `.cari` | Cari perintah | `.cari foto` | —
 `.ping` | Cek respons bot | `.ping` | —
@@ -22,7 +22,7 @@ Perintah | Fungsi | Contoh | Alias
 
 Perintah | Fungsi | Contoh | Alias
 ---|---|---|---
-`.model` | Lihat model aktif dan katalog Ptero | `.model` | .aimodel
+`.model` | Lihat model atau pilih dengan .model 1 hingga .model 7 | `.model` | .aimodel
 `.reset` | Lupakan percakapan AI di ruang ini | `.reset` | —
 `.ai` | Mengobrol dengan Rocky | `.ai Kenapa langit biru?` | —
 `.ringkas` | Ringkas menjadi poin utama | `.ringkas energi surya` | —

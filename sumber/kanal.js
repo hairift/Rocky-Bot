@@ -12,9 +12,18 @@ export async function tampung(aliran) {
 export async function jawab(hasil, kirim, unggah) {
   if (!hasil) return;
   if (typeof hasil !== "string") return unggah(hasil);
+  // Utamakan batas baris agar contoh dan judul tetap utuh.
   const huruf = Array.from(hasil);
-  for (let awal = 0; awal < huruf.length; awal += 2000)
-    await kirim(huruf.slice(awal, awal + 2000).join(""));
+  let awal = 0;
+  while (awal < huruf.length) {
+    let akhir = Math.min(awal + 2000, huruf.length);
+    if (akhir < huruf.length) {
+      const batasBaris = huruf.lastIndexOf("\n", akhir - 1);
+      if (batasBaris > awal + 1000) akhir = batasBaris + 1;
+    }
+    await kirim(huruf.slice(awal, akhir).join(""));
+    awal = akhir;
+  }
 }
 export function sapaan(data, ruang, masuk, nama) {
   if (data.baca(ruang, masuk ? "sambut" : "pamit") === "aktif")
